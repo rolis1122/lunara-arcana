@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lunara Arkana</title>
+<meta name="claude:search" content="Lunara Arkana: astrology and tarot page in Latvian, English and Russian (LV/ENG/RUS switch in the top corner). Enter date, time and place of birth and the page draws a natal chart wheel with planets, houses and aspects, adds texts about love and luck and an AI chat about the chart. Dark starry design. Also called a birth chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div id="stars" aria-hidden="true"></div>
+  <div id="topbar">
+  <button id="homebtn" type="button" hidden><span class="hico">✦</span> <span data-i18n="home"></span></button>
+  <div id="langs">
+    <button type="button" data-lang="lv"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#9E3039"/><rect y="8" width="30" height="4" fill="#fff"/></svg>LV</button>
+    <button type="button" data-lang="en"><svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>ENG</button>
+    <button type="button" data-lang="ru"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039A6"/><rect y="13.33" width="30" height="6.67" fill="#D52B1E"/></svg>RUS</button>
+  </div>
+  </div>
+  <h1 id="brand" data-i18n="titleH" tabindex="0" role="link"></h1>
+  <p class="sub" id="sub" data-i18n="sub"></p>
+  <div id="landing">
+    <div class="hero">
+      <div class="mist m1"></div><div class="mist m2"></div><div class="mist m3"></div>
+      <svg class="orn l" viewBox="0 0 230 170" aria-hidden="true">
+        <defs><radialGradient id="moong" cx="35%" cy="35%"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#e8c46a"/></radialGradient></defs>
+        <circle cx="86" cy="88" r="62" class="halo"/>
+        <path d="M86,38 A50,50 0 1 0 86,138 A62,62 0 0 1 86,38 Z" fill="url(#moong)" class="moon"/>
+        <polyline points="150,28 182,52 168,96 200,122 156,142" class="cline"/>
+        <g class="cstar"><circle cx="150" cy="28" r="2.6"/><circle cx="182" cy="52" r="3.2" class="t2"/><circle cx="168" cy="96" r="2.4" class="t3"/><circle cx="200" cy="122" r="3" class="t2"/><circle cx="156" cy="142" r="2.6"/><circle cx="40" cy="30" r="1.8" class="t3"/><circle cx="26" cy="140" r="1.6"/><circle cx="212" cy="30" r="1.6" class="t2"/></g>
+      </svg>
+      <svg id="deco" viewBox="0 0 400 400" aria-hidden="true"></svg>
+      <svg class="orn r" viewBox="0 0 230 170" aria-hidden="true">
+        <defs><radialGradient id="satg" cx="35%" cy="30%"><stop offset="0" stop-color="#f3a6c0"/><stop offset="1" stop-color="#5a3fa0"/></radialGradient></defs>
+        <circle cx="120" cy="92" r="64" class="halo r2"/>
+        <ellipse cx="120" cy="92" rx="62" ry="15" transform="rotate(-18 120 92)" class="ring"/>
+        <circle cx="120" cy="92" r="30" fill="url(#satg)"/>
+        <path d="M58,92 A62,15 0 0 0 182,92" transform="rotate(-18 120 92)" class="ring front"/>
+        <polyline points="30,30 62,18 94,30 80,52 112,60" class="cline"/>
+        <g class="cstar"><circle cx="30" cy="30" r="2.6" class="t2"/><circle cx="62" cy="18" r="3" /><circle cx="94" cy="30" r="2.4" class="t3"/><circle cx="80" cy="52" r="2.6" class="t2"/><circle cx="112" cy="60" r="2.2"/><circle cx="200" cy="40" r="2" class="t3"/><circle cx="210" cy="140" r="1.8" class="t2"/><circle cx="30" cy="150" r="1.8"/></g>
+        <text x="190" y="136" class="spark">✦</text><text x="22" y="100" class="spark s2">✧</text>
+      </svg>
+    </div>
+    <p class="tagline" data-i18n="tagline"></p>
+    <p class="hint" data-i18n="hint"></p>
+    <div class="paths">
+      <section class="path astro" role="button" tabindex="0">
+        <div class="pico">☉ ☽ ✦</div>
+        <h2 data-i18n="pathAstroTitle"></h2>
+        <p data-i18n="pathAstroText"></p>
+        <button id="start" type="button" class="soon go" data-i18n="start"></button>
+      </section>
+      <section class="path tarot main" role="button" tabindex="0">
+        <svg id="fan" viewBox="0 0 220 150" aria-hidden="true"></svg>
+        <h2 data-i18n="pathTarotTitle"></h2>
+        <p data-i18n="pathTarotText"></p>
+        <span class="soon go" data-i18n="tarotGo"></span>
+      </section>
+      <section class="path love" role="button" tabindex="0">
+        <svg id="rings" viewBox="0 0 160 100" aria-hidden="true"><circle cx="62" cy="50" r="34" class="lring"/><circle cx="98" cy="50" r="34" class="lring r2"/><text x="80" y="52" class="lheart" text-anchor="middle" dominant-baseline="central">♥</text></svg>
+        <h2 data-i18n="pathLoveTitle"></h2>
+        <p data-i18n="pathLoveText"></p>
+        <span class="soon" data-i18n="soon"></span>
+      </section>
+    </div>
+  </div>
+  <section id="tarot" hidden><div id="tstage"></div></section>
+  <div id="bar" class="card" hidden><span id="who"></span><button id="newsess" type="button" class="sec" data-i18n="newsess"></button></div>
+  <form id="form" hidden onsubmit="return false">
+    <div class="grid">
+      <div><label for="name" data-i18n="lName"></label><input id="name" autocomplete="off"></div>
+      <div><label for="date" data-i18n="lDate"></label><input id="date" type="date"></div>
+      <div><label for="time" data-i18n="lTime"></label><input id="time" type="time"></div>
+      <div><label for="place" data-i18n="lPlace"></label><select id="place"></select></div>
+    </div>
+    <div id="otherbox" hidden>
+      <label for="pname" data-i18n="lPname"></label><input id="pname" autocomplete="off" data-i18n-ph="pnamePh">
+      <a href="#" id="manuallink" data-i18n="linkManual"></a>
+    </div>
+    <div id="manual" hidden>
+      <div class="grid">
+        <div><label for="lat" data-i18n="lLat"></label><input id="lat" inputmode="decimal"></div>
+        <div><label for="lon" data-i18n="lLon"></label><input id="lon" inputmode="decimal"></div>
+        <div><label for="tz" data-i18n="lTz"></label><input id="tz" autocomplete="off"></div>
+        <div><label for="utcoff" data-i18n="lUtc"></label><input id="utcoff" inputmode="decimal"></div>
+      </div>
+    </div>
+    <label class="chk"><input id="notime" type="checkbox"> <span data-i18n="lNotime"></span></label>
+    <button id="go" type="button" data-i18n="go"></button>
+    <div id="err"></div>
+  </form>
+
+  <div id="result" hidden>
+    <div class="layout"><div class="left">
+    <svg id="wheel" viewBox="-30 -30 760 760" role="img" aria-label="Birth chart"></svg>
+    <div class="legend" data-i18n="legend"></div>
+    <div id="info"></div>
+    <div id="texts"></div>
+    <h3 class="tabletitle" data-i18n="tableTitle"></h3>
+    <table id="table"></table>
+    </div>
+    <section class="card" id="chat" hidden>
+      <h3 data-i18n="chatTitle"></h3>
+      <div id="msgs"></div>
+      <div class="chatin"><textarea id="q" rows="2" enterkeyhint="send" data-i18n-ph="chatPh"></textarea><button id="send" type="button" class="sec" data-i18n="send"></button></div>
+    </section>
+    </div>
+  </div>
+  <p id="disc"></p>
+</main>
+<script src="astronomy.min.js"></script>
+<script src="calc.js"></script>
+<script src="texts.js"></script>
+<script src="texts.en.js"></script>
+<script src="texts.ru.js"></script>
+<script src="ui.js"></script>
+<script src="tarot-data.js"></script>
+<script src="tarot-extra.js"></script>
+<script>window.TAROT_IMG=true</script>
+<script src="tarot-art.js"></script>
+<script src="tarot.js"></script>
+<script src="cities.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
