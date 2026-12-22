@@ -34,7 +34,7 @@
     if (db) { cb && cb(); return; }
     if (cb) waiting.push(cb);
     if (loading) return; loading = true;
-    const s = document.createElement('script'); s.src = 'cities-all.js'; s.onload = prepare;
+    const s = document.createElement('script'); s.src = 'cities-all.js' + (window.AV ? '?v=' + window.AV : ''); s.onload = prepare;
     s.onerror = () => { loading = false; };
     document.head.appendChild(s);
   }

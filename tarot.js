@@ -31,7 +31,7 @@
   function faceEl(id, rev) {
     const f = el('div', 'tface'); const w = el('div', 'tfin' + (rev ? ' rev' : '')); f.appendChild(w);
     const major = id < 22;
-    if (window.TAROT_IMG) { f.classList.add('timg'); const im = el('img', 'tpic'); im.src = 'cards/c' + String(id).padStart(2, '0') + '.webp'; im.alt = ''; im.draggable = false; w.appendChild(im); w.appendChild(el('div', 'tnm', cname(id))); return f; }
+    if (window.TAROT_IMG) { f.classList.add('timg'); const im = el('img', 'tpic'); im.src = 'cards/c' + String(id).padStart(2, '0') + '.webp' + (window.AV ? '?v=' + window.AV : ''); im.alt = ''; im.draggable = false; w.appendChild(im); w.appendChild(el('div', 'tnm', cname(id))); return f; }
     w.appendChild(el('div', 'tnum', major ? ROMAN[id] : D.ranks[(id - 22) % 14]));
     if (window.TAROT_ART) { const a = el('div', 'tart'); a.innerHTML = window.TAROT_ART(id); w.appendChild(a); }
     else w.appendChild(el('div', 'tsymb', (major ? MAJSYM[id] : SUITSYM[Math.floor((id - 22) / 14)]) + VS));
