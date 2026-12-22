@@ -39,7 +39,7 @@ window.TAROT = {
     ],
     pos: { one: ['Jūsu kārts'], three: ['Pagātne','Tagadne','Nākotne'], love: ['Mīlestības kārts'] },
     ui: {
-      back: 'Sākums', title: 'Taro kārtis', ask: 'Domājiet par savu jautājumu un ierakstiet to šeit', ph: 'Piemēram: Ko man šobrīd vajadzētu zināt par savām attiecībām?',
+      back: 'Sākums', title: 'Taro kārtis', ask: 'Ieraksti savu jautājumu, un zvaigznes nodos to kārtīm.', ph: 'Piemēram: Ko man šobrīd vajadzētu zināt par savām attiecībām?',
       begin: '✦ Jaukt kārtis ✦', spreadLbl: 'Izvēlieties izlikumu', s1: '1 kārts', s3: '3 kārtis', sL: 'Mīlestība',
       errQ: 'Lūdzu, vispirms ierakstiet savu jautājumu.', shuffling: 'Kārtis tiek jauktas…', pick: n => n > 1 ? 'Izvēlieties kārti (atlicis: ' + n + ')' : 'Izvēlieties vienu kārti', again: 'Jauns jautājums', yourQ: 'Jūsu jautājums', gen: 'Vispārīga nozīme. Šis ir izklaidei un pārdomām.',
       s3title: 'Pagātne · Tagadne · Nākotne', sLtitle: 'Mīlestības izlikums', tapflip: 'Pieskarieties kārtij, lai to apgrieztu'
@@ -80,7 +80,7 @@ window.TAROT = {
     ],
     pos: { one: ['Your card'], three: ['Past','Present','Future'], love: ['Love card'] },
     ui: {
-      back: 'Home', title: 'Tarot Cards', ask: 'Think of your question and write it here', ph: 'For example: What should I know right now about my relationship?',
+      back: 'Home', title: 'Tarot Cards', ask: 'Write your question, and the stars will pass it on to the cards.', ph: 'For example: What should I know right now about my relationship?',
       begin: '✦ Shuffle the cards ✦', spreadLbl: 'Choose a spread', s1: '1 card', s3: '3 cards', sL: 'Love',
       errQ: 'Please write your question first.', shuffling: 'Shuffling the cards…', pick: n => n > 1 ? 'Choose a card (left: ' + n + ')' : 'Choose one card', again: 'New question', yourQ: 'Your question', gen: 'A general meaning. For entertainment and reflection.',
       s3title: 'Past · Present · Future', sLtitle: 'Love spread', tapflip: 'Tap the card to turn it over'
@@ -121,7 +121,7 @@ window.TAROT = {
     ],
     pos: { one: ['Ваша карта'], three: ['Прошлое','Настоящее','Будущее'], love: ['Карта любви'] },
     ui: {
-      back: 'Главная', title: 'Карты Таро', ask: 'Подумайте о своём вопросе и напишите его здесь', ph: 'Например: Что мне важно знать сейчас о моих отношениях?',
+      back: 'Главная', title: 'Карты Таро', ask: 'Напиши свой вопрос, и звёзды передадут его картам.', ph: 'Например: Что мне важно знать сейчас о моих отношениях?',
       begin: '✦ Перемешать карты ✦', spreadLbl: 'Выберите расклад', s1: '1 карта', s3: '3 карты', sL: 'Любовь',
       errQ: 'Пожалуйста, сначала напишите свой вопрос.', shuffling: 'Карты перемешиваются…', pick: n => n > 1 ? 'Выберите карту (осталось: ' + n + ')' : 'Выберите одну карту', again: 'Новый вопрос', yourQ: 'Ваш вопрос', gen: 'Общее значение. Для развлечения и размышлений.',
       s3title: 'Прошлое · Настоящее · Будущее', sLtitle: 'Расклад на любовь', tapflip: 'Коснитесь карты, чтобы перевернуть'

@@ -15,11 +15,22 @@
 <main>
   <div id="stars" aria-hidden="true"></div>
   <div id="topbar">
-  <button id="homebtn" type="button" hidden><span class="hico">✦</span> <span data-i18n="home"></span></button>
+  <div id="menuwrap" hidden>
+    <button id="menubtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div id="menulist" hidden>
+      <button type="button" data-go="home"><span class="hico">✦</span> <span data-i18n="home"></span></button>
+      <button type="button" data-go="astro"><span class="hico">☉</span> <span data-i18n="pathAstroTitle"></span></button>
+      <button type="button" data-go="tarot"><span class="hico">☽</span> <span data-i18n="pathTarotTitle"></span></button>
+      <button type="button" data-go="love"><span class="hico">♥</span> <span data-i18n="pathLoveTitle"></span></button>
+    </div>
+  </div>
   <div id="langs">
+    <button id="langcur" type="button" aria-haspopup="true" aria-expanded="false"><span id="langflag"></span><span id="langcode">LV</span> <span class="caret">▾</span></button>
+    <div id="langlist" hidden>
     <button type="button" data-lang="lv"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#9E3039"/><rect y="8" width="30" height="4" fill="#fff"/></svg>LV</button>
     <button type="button" data-lang="en"><svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>ENG</button>
     <button type="button" data-lang="ru"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039A6"/><rect y="13.33" width="30" height="6.67" fill="#D52B1E"/></svg>RUS</button>
+    </div>
   </div>
   </div>
   <h1 id="brand" data-i18n="titleH" tabindex="0" role="link"></h1>
@@ -65,32 +76,20 @@
         <svg id="rings" viewBox="0 0 160 100" aria-hidden="true"><circle cx="62" cy="50" r="34" class="lring"/><circle cx="98" cy="50" r="34" class="lring r2"/><text x="80" y="52" class="lheart" text-anchor="middle" dominant-baseline="central">♥</text></svg>
         <h2 data-i18n="pathLoveTitle"></h2>
         <p data-i18n="pathLoveText"></p>
-        <span class="soon" data-i18n="soon"></span>
+        <span class="soon go" data-i18n="loveGo"></span>
       </section>
     </div>
   </div>
   <section id="tarot" hidden><div id="tstage"></div></section>
-  <div id="bar" class="card" hidden><span id="who"></span><button id="newsess" type="button" class="sec" data-i18n="newsess"></button></div>
+  <section id="love" hidden><div id="lstage"></div></section>
+  <div id="bar" class="card" hidden><span id="who"></span></div>
   <form id="form" hidden onsubmit="return false">
     <div class="grid">
       <div><label for="name" data-i18n="lName"></label><input id="name" autocomplete="off"></div>
       <div><label for="date" data-i18n="lDate"></label><input id="date" type="date"></div>
       <div><label for="time" data-i18n="lTime"></label><input id="time" type="time"></div>
-      <div><label for="place" data-i18n="lPlace"></label><select id="place"></select></div>
+      <div><label for="place" data-i18n="lPlace"></label><div id="placewrap"></div></div>
     </div>
-    <div id="otherbox" hidden>
-      <label for="pname" data-i18n="lPname"></label><input id="pname" autocomplete="off" data-i18n-ph="pnamePh">
-      <a href="#" id="manuallink" data-i18n="linkManual"></a>
-    </div>
-    <div id="manual" hidden>
-      <div class="grid">
-        <div><label for="lat" data-i18n="lLat"></label><input id="lat" inputmode="decimal"></div>
-        <div><label for="lon" data-i18n="lLon"></label><input id="lon" inputmode="decimal"></div>
-        <div><label for="tz" data-i18n="lTz"></label><input id="tz" autocomplete="off"></div>
-        <div><label for="utcoff" data-i18n="lUtc"></label><input id="utcoff" inputmode="decimal"></div>
-      </div>
-    </div>
-    <label class="chk"><input id="notime" type="checkbox"> <span data-i18n="lNotime"></span></label>
     <button id="go" type="button" data-i18n="go"></button>
     <div id="err"></div>
   </form>
@@ -111,6 +110,7 @@
     </section>
     </div>
   </div>
+  <div id="endwrap" hidden><button id="endhome" type="button"><span class="hico">✦</span> <span data-i18n="backHome"></span></button></div>
   <p id="disc"></p>
 </main>
 <script src="astronomy.min.js"></script>
@@ -118,13 +118,24 @@
 <script src="texts.js"></script>
 <script src="texts.en.js"></script>
 <script src="texts.ru.js"></script>
+<script src="topics-texts.js"></script>
 <script src="ui.js"></script>
 <script src="tarot-data.js"></script>
 <script src="tarot-extra.js"></script>
+<script src="tarot-spreads.js"></script>
+<script src="tarot-topics-lv.js"></script>
+<script src="tarot-topics-en.js"></script>
+<script src="tarot-topics-ru.js"></script>
+<script src="tarot-vocab.js"></script>
 <script>window.TAROT_IMG=true</script>
 <script src="tarot-art.js"></script>
 <script src="tarot.js"></script>
+<script src="love-lv.js"></script>
+<script src="love-en.js"></script>
+<script src="love-ru.js"></script>
 <script src="cities.js"></script>
+<script src="places.js"></script>
+<script src="love.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

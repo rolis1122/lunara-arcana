@@ -6,28 +6,13 @@
   const NS = 'http://www.w3.org/2000/svg';
   const pad = n => String(n).padStart(2, '0');
 
-  // --- pilsētu saraksts ---
-  const sel = $('place');
-  const cityName = (c, lang) => lang === 'lv' ? c[0] : ((window.CITY_NAMES[lang] || {})[c[0]] || c[0]);
-  function buildPlaces() {
-    const keep = sel.value;
-    sel.innerHTML = '';
-    UI.groupOrder.forEach(grp => {
-      const list = window.CITIES[grp];
-      const og = document.createElement('optgroup'); og.label = UI.groups[grp];
-      list.forEach(c => { const o = document.createElement('option'); o.value = JSON.stringify(c); o.textContent = cityName(c, LANG); og.appendChild(o); });
-      sel.appendChild(og);
-    });
-    const other = document.createElement('option'); other.value = 'other'; other.textContent = UI.optOther; sel.appendChild(other);
-    if (keep && Array.from(sel.options).some(o => o.value === keep)) sel.value = keep; else sel.selectedIndex = 0;
+  // --- vietas ieteikumi rakstot ---
+  const PBX = window.PlaceBox.create('place');
+  $('placewrap').appendChild(PBX.el);
+  function resetForm() {
+    ['name', 'date', 'time'].forEach(i => { $(i).value = ''; });
+    PBX.reset(); $('err').textContent = '';
   }
-  buildPlaces();
-  function toggleManual() { const o = sel.value === 'other'; $('otherbox').hidden = !o; if (!o) $('manual').hidden = true; }
-  $('manuallink').addEventListener('click', e => { e.preventDefault(); $('manual').hidden = !$('manual').hidden; });
-  sel.addEventListener('change', toggleManual);
-  $('notime').addEventListener('change', () => { $('time').disabled = $('notime').checked; });
-
-  toggleManual(); $('time').disabled = $('notime').checked;
 
   const lonStr = (l) => { const s = Math.floor(l / 30), d = l - s * 30, dd = Math.floor(d), m = Math.floor((d - dd) * 60); return `${dd}°${pad(m)}′`; };
   const signOf = l => Math.floor(l / 30);
@@ -77,20 +62,46 @@
       el('circle', { cx: 0, cy: -54, r: 20, class: 'tframe' }, inner);
     });
   })();
-  const syncHome = () => { $('homebtn').hidden = !$('landing').hidden; };
+  function syncNav() {
+    const inSec = $('landing').hidden;
+    $('menuwrap').hidden = !inSec; $('endwrap').hidden = !inSec;
+    if (!inSec) closeMenu();
+  }
+  window.syncNav = syncNav;
+  function closeMenu() { $('menulist').hidden = true; $('menubtn').setAttribute('aria-expanded', 'false'); }
+  function closeLang() { $('langlist').hidden = true; $('langcur').setAttribute('aria-expanded', 'false'); }
   function goHome() {
     $('result').hidden = true; $('bar').hidden = true; $('chat').hidden = true; $('form').hidden = true;
     if (window.Tarot) window.Tarot.close();
-    $('landing').hidden = false; $('sub').hidden = false; $('err').textContent = ''; syncHome();
+    if (window.Love) window.Love.close();
+    $('landing').hidden = false; $('sub').hidden = false; $('err').textContent = ''; syncNav();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  $('homebtn').addEventListener('click', goHome);
+  function openAstro() {
+    resetForm(); $('landing').hidden = true; $('result').hidden = true; $('bar').hidden = true; $('sub').hidden = true;
+    if (window.Tarot) window.Tarot.close(); if (window.Love) window.Love.close();
+    $('form').hidden = false; syncNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function nav(w) {
+    closeMenu();
+    if (w === 'home') goHome();
+    else if (w === 'astro') { goHome(); openAstro(); }
+    else if (w === 'tarot') { goHome(); window.Tarot.open(); }
+    else if (w === 'love') { goHome(); window.Love.open(); }
+  }
+  $('endhome').addEventListener('click', goHome);
+  $('menubtn').addEventListener('click', e => { e.stopPropagation(); closeLang(); const o = $('menulist').hidden; $('menulist').hidden = !o; $('menubtn').setAttribute('aria-expanded', String(o)); });
+  document.querySelectorAll('#menulist button').forEach(b => b.addEventListener('click', () => nav(b.dataset.go)));
+  $('langcur').addEventListener('click', e => { e.stopPropagation(); closeMenu(); const o = $('langlist').hidden; $('langlist').hidden = !o; $('langcur').setAttribute('aria-expanded', String(o)); });
+  document.addEventListener('click', e => { if (!e.target.closest('#menuwrap')) closeMenu(); if (!e.target.closest('#langs')) closeLang(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); closeLang(); } });
   $('brand').addEventListener('click', goHome);
   $('brand').addEventListener('keydown', e => { if (e.key === 'Enter') goHome(); });
-  $('start').addEventListener('click', () => { syncHome(); $('landing').hidden = true; syncHome(); $('form').hidden = false; $('form').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('start').addEventListener('click', openAstro);
 
   document.querySelectorAll('.path').forEach(p => {
-    const act = () => { if (p.classList.contains('astro')) $('start').click(); else if (p.classList.contains('tarot')) window.Tarot.open(); else { p.classList.remove('nudge'); void p.offsetWidth; p.classList.add('nudge'); } };
+    const act = () => { if (p.classList.contains('astro')) $('start').click(); else if (p.classList.contains('tarot')) window.Tarot.open(); else if (p.classList.contains('love')) window.Love.open(); };
     p.addEventListener('click', e => { if (e.target.closest('#start')) return; act(); });
     p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
   });
@@ -155,6 +166,7 @@
   function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
   let last = null;
+  const openTopics = new Set();
   function aspectLines(ch, planet, others) {
     const res = [];
     ch.aspects.forEach(a => {
@@ -186,15 +198,35 @@
 
     // interpretācijas
     const box = $('texts'); box.innerHTML = '';
+    if (!opts.keep) openTopics.clear();
+    let tn = 0;
     function card(title, items, cls) {
       const c = h('section', 'card ' + (cls || '')); c.appendChild(h('h3', '', title));
       items.forEach(t => c.appendChild(h('p', '', t))); box.appendChild(c);
     }
+    // tēmu karte: aizvērta ar zelta bultiņu, atveras uz klikšķa
+    function topic(title, items, cls) {
+      const key = tn++;
+      const b = h('div', 'lth ' + (cls || '')); b.style.setProperty('--d', (key * 0.1) + 's');
+      const hd = h('button', 'ltop'); hd.type = 'button';
+      const tt = h('span', 'ltt'); tt.textContent = title; hd.appendChild(tt);
+      const car = h('span', 'lcar'); car.textContent = '▾'; hd.appendChild(car);
+      const body = h('div', 'lbody'); items.forEach(t => body.appendChild(h('p', '', t)));
+      const set = o => { body.hidden = !o; b.classList.toggle('open', o); hd.setAttribute('aria-expanded', String(o)); if (o) openTopics.add(key); else openTopics.delete(key); };
+      hd.addEventListener('click', () => set(body.hidden));
+      b.appendChild(hd); b.appendChild(body); box.appendChild(b);
+      set(openTopics.has(key));
+    }
     const sS = signOf(pl.Sun.lon), sM = signOf(pl.Moon.lon), sV = signOf(pl.Venus.lon), sMa = signOf(pl.Mars.lon), sJ = signOf(pl.Jupiter.lon);
     const PN = TX.planetNames, pIn = (k, i) => UI.pIn(PN[k], i), R = k => pl[k].retro ? ' (℞)' : '';
+    // īss kopsavilkums augšā, garie teksti zemāk tematu kartēs
+    const sum = [`<b>☉${VS} ${pIn('Sun', sS)}</b>`, `<b>☽${VS} ${pIn('Moon', sM)}</b>`];
+    if (hs) sum.push(`<b>↑ ${UI.pIn(UI.asc, signOf(hs.asc))}</b>`);
+    card(UI.cOverall, sum, 'sumcard');
+    const tap = h('p', 'ltap'); tap.textContent = '▾ ' + UI.tapTheme; box.appendChild(tap);
     const base = [`<b>☉${VS} ${pIn('Sun', sS)}.</b> ${TX.sun[sS]}`, `<b>☽${VS} ${pIn('Moon', sM)}.</b> ${TX.moon[sM]}`];
     if (hs) base.push(`<b>↑ ${UI.pIn(UI.asc, signOf(hs.asc))}.</b> ${TX.asc[signOf(hs.asc)]}`);
-    card(UI.cOverall, base);
+    topic(UI.cPers, base);
 
     const vh = houseOf('Venus');
     const love = [`<b>♀${VS} ${pIn('Venus', sV)}${R('Venus')}.</b> ${TX.venus[sV]}`];
@@ -204,24 +236,30 @@
     if (hs) love.push(`<b>${UI.seventh(dative(signOf(hs.asc + 180)))}.</b> ${TX.descendant[signOf(hs.asc + 180)]}`);
     const la = aspectLines(ch, 'Venus', ['Mars', 'Jupiter', 'Saturn', 'Neptune', 'Pluto', 'Uranus', 'Moon', 'Sun']);
     if (la.length) { love.push(`<b>${UI.aspHead(PN.Venus)}</b>`); la.forEach(x => love.push('• ' + x)); }
-    card(UI.cLove, love, 'love');
+    topic(UI.cLove, love, 'love');
 
     const luck = [`<b>♃${VS} ${pIn('Jupiter', sJ)}${R('Jupiter')}.</b> ${TX.jupiter[sJ]}`];
     if (hs) luck.push(`<b>${UI.pHouse(PN.Jupiter, houseOf('Jupiter'))}.</b> ${TX.jupiterHouse[houseOf('Jupiter') - 1]}`);
     const ja = aspectLines(ch, 'Jupiter', ['Sun', 'Moon', 'Venus', 'Mars', 'Saturn', 'Mercury', 'Uranus', 'Neptune', 'Pluto']);
     if (ja.length) { luck.push(`<b>${UI.aspHead(PN.Jupiter)}</b>`); ja.forEach(x => luck.push('• ' + x)); }
     luck.push(`<b>♄${VS} ${UI.satLine(pIn('Saturn', signOf(pl.Saturn.lon)), hs ? houseOf('Saturn') : null)}.</b> ${TX.saturn}`);
-    card(UI.cLuck, luck, 'luck');
+    topic(UI.cLuck, luck, 'luck');
+
+    const TP = window.TOPICS[LANG];
+    const workSign = hs ? signOf(hs.mc) : sS;
+    const work = [`<b>${hs ? UI.pIn(UI.mc, workSign) : pIn('Sun', sS)}.</b> ${TP.work[workSign]}`];
+    topic(UI.cWork, work);
+    topic(UI.cMoney, [`<b>♀${VS} ${pIn('Venus', sV)}.</b> ${TP.money[sV]}`]);
 
     const extra = [];
     const retros = Object.keys(pl).filter(k => pl[k].retro && !['Uranus', 'Neptune', 'Pluto'].includes(k));
     if (retros.length) extra.push(`<b>℞ ${UI.retroList}:</b> ${retros.map(k => PN[k]).join(', ')}. ${TX.retro}`);
     extra.push(`<b>☊ ${pIn('Node', signOf(pl.Node.lon))}.</b> ${TX.nodeText}`);
-    card(UI.cExtra, extra);
+    topic(UI.cExtra, extra);
 
     $('info').textContent = UI.info(name, ch.utc.toISOString().slice(0, 16).replace('T', ' '), (ch.offset >= 0 ? '+' : '−') + Math.abs(ch.offset / 60)) + (ch.unknownTime ? UI.infoNoTime : UI.infoHouses(hs.type));
     $('form').hidden = true; $('sub').hidden = true;
-    $('who').textContent = '👤 ' + (name || UI.guest) + ' · ' + $('date').value.split('-').reverse().join('.') + (ch.unknownTime ? '' : ' ' + $('time').value) + ' · ' + (sel.value === 'other' ? ($('pname').value.trim() || UI.otherPlace) : sel.options[sel.selectedIndex].textContent);
+    $('who').textContent = '👤 ' + (name || UI.guest) + ' · ' + $('date').value.split('-').reverse().join('.') + (ch.unknownTime ? '' : ' ' + $('time').value) + ' · ' + (PBX.label || UI.otherPlace);
     $('bar').hidden = false;
     $('result').hidden = false;
     if (!opts.keep) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -233,44 +271,19 @@
     if (ai.sample && CHAT_ENABLED) $('chat').hidden = false;
   }
 
-  $('go').addEventListener('click', async () => {
+  $('go').addEventListener('click', () => {
     const err = $('err'); err.textContent = '';
-    const d = $('date').value, t = $('time').value, un = $('notime').checked;
+    const d = $('date').value, t = $('time').value, un = !t;
     if (!d) { err.textContent = UI.errDate; return; }
-    if (!un && !t) { err.textContent = UI.errTime; return; }
     const [y, mo, dd] = d.split('-').map(Number); const [hh, mi] = (t || '12:00').split(':').map(Number);
     let inp = { y, mo, d: dd, h: hh, mi, unknownTime: un };
-    if (sel.value === 'other') {
-      const num = v => parseFloat(String(v).replace(',', '.'));
-      const lat = num($('lat').value), lon = num($('lon').value), off = num($('utcoff').value), tz = $('tz').value.trim();
-      const manual = !isNaN(lat) && !isNaN(lon) && (tz || !isNaN(off));
-      if (manual) {
-        if (tz) { try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { err.textContent = UI.errTz; return; } }
-        Object.assign(inp, tz ? { lat, lon, tz } : { lat, lon, fixedOffset: Math.round(off * 60) });
-      } else {
-        const pn = $('pname').value.trim();
-        if (!pn) { err.textContent = $('manual').hidden ? UI.errPlaceEmpty : UI.errManual; return; }
-        if (!ai.sample) { $('manual').hidden = false; err.textContent = UI.errManual; return; }
-        err.textContent = UI.looking; $('go').disabled = true;
-        try {
-          const r = await ai.sample.json('Find the geographic location of the place of birth: ' + JSON.stringify(pn) + '. Answer ONLY with JSON: {"lat":latitude in decimal degrees,"lon":longitude in decimal degrees (west negative),"tz":"IANA time zone name valid for that place"}. If the place cannot be identified, answer {"lat":null,"lon":null,"tz":null}.');
-          if (!r || r.lat == null || r.lon == null || !r.tz) throw new Error('nf');
-          new Intl.DateTimeFormat('en', { timeZone: r.tz });
-          Object.assign(inp, { lat: +r.lat, lon: +r.lon, tz: r.tz });
-        } catch (e) { $('go').disabled = false; $('manual').hidden = false; err.textContent = UI.errPlace; return; }
-        $('go').disabled = false; err.textContent = '';
-      }
-    } else {
-      const c = JSON.parse(sel.value); Object.assign(inp, { lat: c[1], lon: c[2], tz: c[3] });
-    }
-    try { render(AstroCalc.chart(inp), $('name').value.trim()); } catch (e) { err.textContent = UI.errCalc(e.message); }
+    const finish = () => { try { render(AstroCalc.chart(inp), $('name').value.trim()); } catch (e) { err.textContent = UI.errCalc(e.message); } };
+    if (!PBX.typed) { err.textContent = UI.errPlaceEmpty; return; }
+    PBX.resolve(ok => {
+      if (!ok) { err.textContent = UI.errPlace; return; }
+      const c = JSON.parse(PBX.value); Object.assign(inp, { lat: c[1], lon: c[2], tz: c[3] }); finish();
+    });
   });
-  $('newsess').addEventListener('click', () => {
-    $('result').hidden = true; $('bar').hidden = true; $('chat').hidden = true; $('form').hidden = false; $('sub').hidden = false;
-    $('msgs').innerHTML = ''; ai.hist = []; $('err').textContent = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
   function addMsg(role, text) { const d = h('div', 'msg ' + role); d.textContent = text; $('msgs').appendChild(d); $('msgs').scrollTop = $('msgs').scrollHeight; return d; }
   async function ask() {
     const q = $('q').value.trim(); if (!q || ai.busy) return;
@@ -295,15 +308,19 @@
     document.documentElement.lang = UI.htmlLang; document.title = UI.title;
     document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = UI[e.dataset.i18n]; });
     document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = UI[e.dataset.i18nPh]; });
-    document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+    document.querySelectorAll('#langlist button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+    const cur = document.querySelector('#langlist button[data-lang="' + l + '"]');
+    $('langflag').innerHTML = cur.querySelector('svg').outerHTML.replace(/ukc/g, 'ukc2'); $('langcode').textContent = cur.textContent.trim();
     $('disc').textContent = TX.disclaimer;
-    buildPlaces();
+    window.PlaceBox.setLang(l);
     if (window.Tarot) window.Tarot.relang(l);
+    if (window.Love) window.Love.relang(l);
     if (last && !$('result').hidden) render(last.ch, last.name, { keep: true });
   }
-  document.querySelectorAll('#langs button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {} }));
-  let startLang = 'lv'; try { startLang = localStorage.getItem('lang') || ''; } catch (e) {}
-  if (!I18N[startLang]) { const n = (navigator.language || 'lv').slice(0, 2); startLang = I18N[n] ? n : 'lv'; }
+  document.querySelectorAll('#langlist button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); closeLang(); try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {} }));
+  // pirmajā reizē pēc ierīces valodas (LV/EN/RU), citādi angļu; ar roku izvēlētā valoda tiek atcerēta
+  let startLang = ''; try { startLang = localStorage.getItem('lang') || ''; } catch (e) {}
+  if (!['lv', 'en', 'ru'].includes(startLang)) { const n = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').slice(0, 2).toLowerCase(); startLang = ['lv', 'en', 'ru'].includes(n) ? n : 'en'; }
   setLang(startLang);
 
   // --- Claude pieejamība (čatam un vietas meklēšanai) ---
